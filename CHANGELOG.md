@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.6.0](https://github.com/julie-ng/julieio-agent-devcontainer/compare/v0.5.1...v0.6.0) (2026-12-01)
+
+### Features
+
+* **devcontainer:** add qlty CLI and update deps ([0366ba9](https://github.com/julie-ng/julieio-agent-devcontainer/commit/0366ba9b3d731ae632eb49dd507d178aff15036d))
+
+### Bug Fixes
+
+* **ci:** double publish. build and push only on tag ([77cf9c8](https://github.com/julie-ng/julieio-agent-devcontainer/commit/77cf9c8970c8c8259cc4f5ffc0841c6e00b1415d))
 ## [0.5.1](https://github.com/julie-ng/julieio-agent-devcontainer/compare/v0.5.0...v0.5.1) (2026-10-31)
 
 ### Bug Fixes
