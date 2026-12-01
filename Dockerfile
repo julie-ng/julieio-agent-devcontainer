@@ -24,12 +24,13 @@
 # ---- Pinned versions -------------------------------------------------------
 # Bump manually; they don't auto-track latest.
 ARG BASE_IMAGE_TAG=debian13
-ARG NVM_VERSION=v0.40.8
-ARG NODE_VERSION=24.22.2
-ARG PLAYWRIGHT_MCP_VERSION=0.0.83
-ARG UV_VERSION=0.13.6
-ARG YQ_VERSION=v4.54.1
+ARG NVM_VERSION=v0.41.0
+ARG NODE_VERSION=24.22.3
+ARG PLAYWRIGHT_MCP_VERSION=0.0.86
+ARG UV_VERSION=0.13.10
+ARG YQ_VERSION=v4.54.3
 ARG KIND_VERSION=v0.33.0
+ARG QLTY_VERSION=v0.674.0
 
 # uv's official image, used only as a source for its binaries below.
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
@@ -42,6 +43,7 @@ ARG NODE_VERSION
 ARG PLAYWRIGHT_MCP_VERSION
 ARG YQ_VERSION
 ARG KIND_VERSION
+ARG QLTY_VERSION
 ARG TARGETARCH
 
 # ---- OS packages -----------------------------------------------------------
@@ -53,6 +55,7 @@ ARG TARGETARCH
 RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
         jq \
         unzip \
+        xz-utils \
         bzip2 \
         less \
         vim \
@@ -89,6 +92,25 @@ RUN KUBECTL_VERSION="$(curl -L -s https://dl.k8s.io/release/stable.txt)" && \
 RUN sudo curl -fsSL -o /usr/local/bin/kind \
         "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-${TARGETARCH}" && \
     sudo chmod +x /usr/local/bin/kind
+
+# qlty — code quality CLI from the official Linux release archives.
+RUN set -eu; \
+    case "${TARGETARCH}" in \
+        amd64) qlty_arch=x86_64 ;; \
+        arm64) qlty_arch=aarch64 ;; \
+        *) echo "Unsupported qlty architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    qlty_target="qlty-${qlty_arch}-unknown-linux-gnu"; \
+    qlty_archive="${qlty_target}.tar.xz"; \
+    qlty_url="https://github.com/qltysh/qlty/releases/download/${QLTY_VERSION}/${qlty_archive}"; \
+    tmp_dir="$(mktemp -d)"; \
+    trap 'rm -rf "${tmp_dir}"' EXIT; \
+    cd "${tmp_dir}"; \
+    curl -fsSLO "${qlty_url}"; \
+    curl -fsSLO "${qlty_url}.sha256"; \
+    sha256sum --check "${qlty_archive}.sha256"; \
+    tar -xJf "${qlty_archive}" "${qlty_target}/qlty"; \
+    sudo install -m 0755 "${qlty_target}/qlty" /usr/local/bin/qlty
 
 # uv — Python package and version manager. Copied from uv's official image
 # (Astral's documented Docker install), not a curl | sh installer.
@@ -155,6 +177,7 @@ RUN jq --version && \
     gh --version && \
     kubectl version --client && \
     kind version && \
+    qlty --version && \
     uv --version && \
     node --version && \
     npm --version && \
