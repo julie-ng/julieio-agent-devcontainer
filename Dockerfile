@@ -9,7 +9,8 @@
 #     and snaps don't run in containers. Debian's is a real arm64-native build.
 #   - One image with everything for local use; anything missing is added per
 #     project via a devcontainer feature or installed by the agent.
-#   - Out of scope: sbx, gVisor/Kata, cloud CLIs.
+#   - Out of scope: sbx, gVisor/Kata, other cloud CLIs (only Azure CLI is baked in,
+#     via uv since Microsoft's apt repo lacks Debian 13).
 #   - kubectl tracks dl.k8s.io stable (unpinned) — pin later if version skew
 #     becomes a problem.
 #   - Node via nvm, default version baked in. Projects needing another version
@@ -32,6 +33,7 @@ ARG UV_VERSION=0.13.10
 ARG YQ_VERSION=v4.54.3
 ARG KIND_VERSION=v0.33.0
 ARG QLTY_VERSION=v0.674.0
+ARG AZURE_CLI_VERSION=2.94.1
 ARG TERRAFORM_VERSION=1.17.3
 
 # uv's official image, used only as a source for its binaries below.
@@ -46,6 +48,7 @@ ARG PLAYWRIGHT_MCP_VERSION
 ARG YQ_VERSION
 ARG KIND_VERSION
 ARG QLTY_VERSION
+ARG AZURE_CLI_VERSION
 ARG TARGETARCH
 
 # ---- OS packages -----------------------------------------------------------
@@ -124,6 +127,12 @@ RUN set -eu; \
 # (Astral's documented Docker install), not a curl | sh installer.
 COPY --from=uv /uv /uvx /usr/local/bin/
 
+# Azure CLI — Microsoft's apt repo has no Debian 13 (trixie) suite, so install
+# the PyPI package with uv into an isolated venv, using the system python3.
+RUN UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
+    sudo --preserve-env=UV_TOOL_DIR,UV_TOOL_BIN_DIR \
+        uv tool install --python /usr/bin/python3 "azure-cli==${AZURE_CLI_VERSION}"
+
 # ---- Node via nvm ----------------------------------------------------------
 # NVM_SYMLINK_CURRENT keeps $NVM_DIR/current pointing at the active version,
 # so with it on PATH, node/npm/global tools work in non-interactive shells
@@ -183,6 +192,7 @@ RUN sudo install -d -o vscode -g vscode /home/vscode/.claude /home/vscode/.codex
 RUN jq --version && \
     yq --version && \
     gh --version && \
+    az version && \
     psql --version && \
     python3 --version && \
     kubectl version --client && \

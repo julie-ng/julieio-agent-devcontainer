@@ -18,6 +18,7 @@ Pre-bake tools used regularly by agents and me – saves time and network traffi
 | `jq` | JSON handling |
 | `yq` (mikefarah/yq, the Go binary — not apt's Python one) | YAML handling |
 | `gh` | GitHub CLI |
+| `az` (Azure CLI, via `uv tool` — Microsoft's apt repo has no Debian 13 suite) | Azure resources |
 | `kubectl` | Talk to a Kubernetes cluster |
 | `kind` | Local Kubernetes cluster — needs a working Docker daemon (see [Docker in Docker](#docker-in-docker)) |
 | `uv` | Python package and version manager |
@@ -47,7 +48,7 @@ Pre-bake tools used regularly by agents and me – saves time and network traffi
 ### Python
 
 - Project Pythons aren't baked in. `uv` installs the version each project asks for (`.python-version` or `pyproject.toml`) on first `uv sync` or `uv run`.
-- Debian's system `python3` (with `python3-venv`) is installed only as a fallback for tools that call it directly.
+- Debian's system `python3` (with `python3-venv`) is installed only as a fallback for tools that call it directly. Azure CLI also uses it.
 
 ## Additional Tools (via Dev Container Features)
 
@@ -132,7 +133,7 @@ docker run --rm -it julieio/agent-devcontainer:test bash
 ## Maintenance notes
 
 - `kubectl` and `gh` aren't pinned: `kubectl` installs from `dl.k8s.io/release/stable.txt`, `gh` from GitHub's apt repo. Rebuilding the image picks up new versions. Pin `kubectl` if cluster-version skew becomes a problem.
-- The base image, `nvm`, Node, `@playwright/mcp`, `uv`, `yq`, `kind` and `terraform` are pinned as `ARG`s at the top of the Dockerfile — bump these manually. `debian13` is a moving tag, so the base also picks up Microsoft's rebuilds.
+- The base image, `nvm`, Node, `@playwright/mcp`, `uv`, `yq`, `kind`, `terraform` and `az` are pinned as `ARG`s at the top of the Dockerfile — bump these manually. `debian13` is a moving tag, so the base also picks up Microsoft's rebuilds.
 - No Mermaid CLI (`mmdc`): Puppeteer's bundled Chrome for Testing has no linux-arm64 build. If a project needs it, point it at the image's Chromium with `PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium`.
 
 ## References
