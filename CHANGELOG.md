@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.7.0](https://github.com/julie-ng/julieio-agent-devcontainer/compare/v0.6.0...v0.7.0) (2026-12-09)
+
+### Features
+
+* **devcontainer:** add Azure CLI ([9089072](https://github.com/julie-ng/julieio-agent-devcontainer/commit/9089072c7f0af62134b536a771f734225074a14e))
+* **devcontainer:** add psql and system python3 ([83ffccb](https://github.com/julie-ng/julieio-agent-devcontainer/commit/83ffccb7628943861d54911e6b9a0287a10d0695))
+* **devcontainer:** add terraform CLI ([ed4fb60](https://github.com/julie-ng/julieio-agent-devcontainer/commit/ed4fb6048ede09678c787704613fbf154e98f049))
 ## [0.6.0](https://github.com/julie-ng/julieio-agent-devcontainer/compare/v0.5.1...v0.6.0) (2026-12-01)
 
 ### Features
