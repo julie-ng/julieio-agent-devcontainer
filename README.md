@@ -21,6 +21,7 @@ Pre-bake tools used regularly by agents and me – saves time and network traffi
 | `kubectl` | Talk to a Kubernetes cluster |
 | `kind` | Local Kubernetes cluster — needs a working Docker daemon (see [Docker in Docker](#docker-in-docker)) |
 | `uv` | Python package and version manager |
+| `terraform` | Infrastructure as code |
 | Node 24 (via `nvm`) | Default Node version — other versions per project with `nvm install` (see below) |
 | `chromium` + `@playwright/mcp` | Headless browser so agents can check and screenshot frontends (see below) |
 | `openssh-client` | `ssh-keygen` and general SSH usage |
@@ -128,7 +129,7 @@ docker run --rm -it julieio/agent-devcontainer:test bash
 ## Maintenance notes
 
 - `kubectl` and `gh` aren't pinned: `kubectl` installs from `dl.k8s.io/release/stable.txt`, `gh` from GitHub's apt repo. Rebuilding the image picks up new versions. Pin `kubectl` if cluster-version skew becomes a problem.
-- The base image, `nvm`, Node, `@playwright/mcp`, `uv`, `yq` and `kind` are pinned as `ARG`s at the top of the Dockerfile — bump these manually. `debian13` is a moving tag, so the base also picks up Microsoft's rebuilds.
+- The base image, `nvm`, Node, `@playwright/mcp`, `uv`, `yq`, `kind` and `terraform` are pinned as `ARG`s at the top of the Dockerfile — bump these manually. `debian13` is a moving tag, so the base also picks up Microsoft's rebuilds.
 - No Mermaid CLI (`mmdc`): Puppeteer's bundled Chrome for Testing has no linux-arm64 build. If a project needs it, point it at the image's Chromium with `PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium`.
 
 ## References

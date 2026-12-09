@@ -31,6 +31,7 @@ ARG UV_VERSION=0.13.10
 ARG YQ_VERSION=v4.54.3
 ARG KIND_VERSION=v0.33.0
 ARG QLTY_VERSION=v0.674.0
+ARG TERRAFORM_VERSION=1.17.3
 
 # uv's official image, used only as a source for its binaries below.
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
@@ -187,6 +188,23 @@ RUN jq --version && \
     test -s /tmp/t.png && \
     node -e "require('$(npm root -g)/@playwright/mcp/node_modules/playwright-core').chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']}).then(b=>b.close())" && \
     rm -f /tmp/t.html /tmp/t.png
+
+# Terraform CLI — verify the official Linux ZIP before installing.
+ARG TERRAFORM_VERSION
+RUN set -eu; \
+    terraform_release="terraform_${TERRAFORM_VERSION}"; \
+    terraform_archive="${terraform_release}_linux_${TARGETARCH}.zip"; \
+    terraform_url="https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}"; \
+    tmp_dir="$(mktemp -d)"; \
+    trap 'rm -rf "${tmp_dir}"' EXIT; \
+    cd "${tmp_dir}"; \
+    curl -fsSLO "${terraform_url}/${terraform_archive}"; \
+    curl -fsSLO "${terraform_url}/${terraform_release}_SHA256SUMS"; \
+    awk -v archive="${terraform_archive}" '$2 == archive' "${terraform_release}_SHA256SUMS" > terraform.sha256; \
+    sha256sum --check terraform.sha256; \
+    unzip -q "${terraform_archive}" terraform; \
+    sudo install -m 0755 terraform /usr/local/bin/terraform; \
+    terraform version
 
 # Fallback only — devcontainer.json's workspaceFolder overrides this in practice.
 WORKDIR /workspace
