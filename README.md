@@ -21,6 +21,8 @@ Pre-bake tools used regularly by agents and me – saves time and network traffi
 | `kubectl` | Talk to a Kubernetes cluster |
 | `kind` | Local Kubernetes cluster — needs a working Docker daemon (see [Docker in Docker](#docker-in-docker)) |
 | `uv` | Python package and version manager |
+| `python3` (+ `venv`, Debian's system Python) | Fallback for tools and agents that call `python3` directly |
+| `psql` (`postgresql-client`) | Query PostgreSQL databases |
 | `terraform` | Infrastructure as code |
 | Node 24 (via `nvm`) | Default Node version — other versions per project with `nvm install` (see below) |
 | `chromium` + `@playwright/mcp` | Headless browser so agents can check and screenshot frontends (see below) |
@@ -44,7 +46,8 @@ Pre-bake tools used regularly by agents and me – saves time and network traffi
 
 ### Python
 
-- Not baked in. `uv` installs the version each project asks for (`.python-version` or `pyproject.toml`) on first `uv sync` or `uv run`.
+- Project Pythons aren't baked in. `uv` installs the version each project asks for (`.python-version` or `pyproject.toml`) on first `uv sync` or `uv run`.
+- Debian's system `python3` (with `python3-venv`) is installed only as a fallback for tools that call it directly.
 
 ## Additional Tools (via Dev Container Features)
 

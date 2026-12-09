@@ -14,8 +14,9 @@
 #     becomes a problem.
 #   - Node via nvm, default version baked in. Projects needing another version
 #     run `nvm install` themselves.
-#   - Python is installed per project by uv (from .python-version or
-#     pyproject.toml); only the uv binary is in the image.
+#   - Project Pythons are installed by uv (from .python-version or
+#     pyproject.toml); the image has the uv binary plus Debian's system
+#     python3 as a fallback for tools that call it directly.
 #   - No mermaid-cli: Puppeteer ships no linux-arm64 Chromium, so rendering
 #     never worked on arm64. Install it per-project if a host needs it.
 #   - kind needs a working Docker daemon — from the docker-in-docker feature in
@@ -52,6 +53,9 @@ ARG TARGETARCH
 # - gh: inspect the webhook/PR pipeline.
 # - openssh-client: ssh-keygen for per-agent SSH keys.
 # - chromium + fonts: headless browser for screenshotting/inspecting UIs.
+# - postgresql-client: psql.
+# - python3 (+venv): system fallback for agents/scripts that call python3
+#   directly; project Pythons still come from uv.
 # - unzip/bzip2/less/vim/ca-certificates/gnupg: general sandbox hygiene.
 RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
         jq \
@@ -63,6 +67,9 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
         gnupg \
         ca-certificates \
         openssh-client \
+        postgresql-client \
+        python3 \
+        python3-venv \
         chromium \
         fonts-liberation \
         fonts-noto-color-emoji \
@@ -176,6 +183,8 @@ RUN sudo install -d -o vscode -g vscode /home/vscode/.claude /home/vscode/.codex
 RUN jq --version && \
     yq --version && \
     gh --version && \
+    psql --version && \
+    python3 --version && \
     kubectl version --client && \
     kind version && \
     qlty --version && \
